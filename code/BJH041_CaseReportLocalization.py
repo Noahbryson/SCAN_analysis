@@ -13,9 +13,9 @@ if localEnv == 'Windows':
 else:
       boxPath = userPath/"Library/CloudStorage/Box-Box"
 dataPath = boxPath / "Brunner Lab/DATA/SCAN_Mayo"
-subject = 'BJH041'
-gammaRange = [70,170]
-session = 'pre_ablation'
+SUBJECT = 'BJH041'
+GAMMA_RANGE = [70,170]
+SESSION = 'pre_ablation'
 brainType = "brain_cortex"
 volume_ROI_path = Path('/Users/nkb/Documents/NCAN/patients/BJH041/imaging/images_converted/volumetric_analyis/targets')
 volumetric_rois = {Path(i).name.replace('.obj',''):Path(i) for i in volume_ROI_path.glob('*.obj')}
@@ -32,9 +32,9 @@ elif laplacian:
 else:
       reref = 'common'
 
-bp = dataPath/subject/'brain'/f'{brainType}.mat'
-brain = PyBrain(fp=bp,subject=subject,brainName=brainType,loadMapping=True)
-print(f'\nLoaded {brainType} for {subject} from {bp}\n')
+bp = dataPath/SUBJECT/'brain'/f'{brainType}.mat'
+brain = PyBrain(fp=bp,subject=SUBJECT,brainName=brainType,loadMapping=True)
+print(f'\nLoaded {brainType} for {SUBJECT} from {bp}\n')
       
 
 electrodemap,regionsLocs = brain._get_ROI_map()
@@ -44,8 +44,8 @@ centralSulcusInfo = [[i,brain.regionColors[j]] for j,i in enumerate(brain.region
 
 side = 'L'
 
-a = SCAN_SingleSessionAnalysis(dataPath,subject,session,remove_trajectories=['OR'],
-      load=loadData,plot_stimuli=False,gammaRange=gammaRange,refType=reref)
+a = SCAN_SingleSessionAnalysis(dataPath,SUBJECT,SESSION,remove_trajectories=['OR'],
+      load=loadData,plot_stimuli=False,gammaRange=GAMMA_RANGE,refType=reref)
 # a.run_ERP_processing(show=False,save=True,close=True)
 # breakpoint()
 r_sq, p_vals, U_res, d_res,roc_res = a.task_power_analysis(save=save)

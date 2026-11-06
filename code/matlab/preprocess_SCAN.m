@@ -13,7 +13,7 @@ checkDir(DataPath); % check if data dir exists
 channels = loadElectrodeChannels(DataPath); % channel discription in parent subject directory, encodes they type and name of each channel
 
 dirContents = dir(DataPath);
-tgtFile = 'run'; % str for folder to parse in parent subject directory
+tgtFile = 'i'; % str for folder to parse in parent subject directory
 dataLocs = parseDir(dirContents,tgtFile,'beans');
 
 

@@ -22,9 +22,9 @@ else:
     boxPath = userPath / "Library/CloudStorage/Box-Box"
 dataPath = boxPath / "Brunner Lab/DATA/SCAN_Mayo"
 
-subject = "BJH041"
-gammaRange = [70, 170]
-session = "pre_ablation"
+SUBJECT = "BJH041"
+GAMMA_RANGE = [70, 170]
+SESSION = "pre_ablation"
 atlas_res = "32k"
 SCAN_ROI = (
     boxPath
@@ -39,8 +39,8 @@ point_size = 120.0
 
 laplacian = False
 bipolar = True
-loadData = True
-save = False
+loadData = False
+save = True
 save_figures = True
 
 if bipolar:
@@ -209,17 +209,17 @@ def plot_effect_flatmaps(
     plt.close(fig)
 
 
-bp = dataPath / subject / "brain" / "brain_cortex.mat"
-flatmap, target_key, other_lesion_keys = build_subject_flatmap(subject)
+bp = dataPath / SUBJECT / "brain" / "brain_cortex.mat"
+flatmap, target_key, other_lesion_keys = build_subject_flatmap(SUBJECT)
 
 a = SCAN_SingleSessionAnalysis(
     dataPath,
-    subject,
-    session,
+    SUBJECT,
+    SESSION,
     remove_trajectories=["OR"],
     load=loadData,
     plot_stimuli=False,
-    gammaRange=gammaRange,
+    gammaRange=GAMMA_RANGE,
     refType=reref,
 )
 r_sq, p_vals, U_res, d_res, roc_res = a.task_power_analysis(save=save)

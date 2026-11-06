@@ -17,7 +17,7 @@ else:
 
 subjects = [i.name for i in dataPath.glob('Mayo_*/')]
 
-gammaRange = [70,170]
+GAMMA_RANGE = [70,170]
 brainType = "patient_brain"
 laplacian = False
 bipolar = True
@@ -40,27 +40,27 @@ else:
 
 
 
-subject = 'Mayo_JBG'
-subjects = [subject]
+SUBJECT = 'Mayo_JBG'
+subjects = [SUBJECT]
 
 
 error_log = {}
-for subject in sorted(subjects):
-    sessions = [i.name for i in Path(dataPath/subject).glob(f'{subject}*/')]
-    for session in sessions:
-        aggpath = dataPath / 'Aggregate' / f'{subject}_{session}'
-        bp = dataPath/subject/'brain'/f'{brainType}.mat'
+for SUBJECT in sorted(subjects):
+    sessions = [i.name for i in Path(dataPath/SUBJECT).glob(f'{SUBJECT}*/')]
+    for SESSION in sessions:
+        aggpath = dataPath / 'Aggregate' / f'{SUBJECT}_{SESSION}'
+        bp = dataPath/SUBJECT/'brain'/f'{brainType}.mat'
         
         brainFlag = False
         brain = None
         if not os.path.exists(aggpath/'channel_classifications.csv') or overwrite_flag:
-            print(f'Running Analysis on Patient: {subject}\nsession: {session}')
+            print(f'Running Analysis on Patient: {SUBJECT}\nsession: {SESSION}')
             try:
-                if subject == 'BJH041':
+                if SUBJECT == 'BJH041':
                     remove = ['OR']
                 else: remove=[]
-                a = SCAN_SingleSessionAnalysis(dataPath,subject,session,remove_trajectories=remove,
-                    load=loadData,plot_stimuli=False,gammaRange=gammaRange,refType=reref)
+                a = SCAN_SingleSessionAnalysis(dataPath,SUBJECT,SESSION,remove_trajectories=remove,
+                    load=loadData,plot_stimuli=False,gammaRange=GAMMA_RANGE,refType=reref)
 
                 a.plot_session_EMG_motor_onsets()
                 if False:
@@ -119,7 +119,7 @@ for subject in sorted(subjects):
                     
             except Exception as err:
                 print(err)
-                print(f'aborting {subject}')
-                error_log[subject] = str(err)
+                print(f'aborting {SUBJECT}')
+                error_log[SUBJECT] = str(err)
                 
 plt.show()

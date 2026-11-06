@@ -17,7 +17,7 @@ else:
 
 subjects = [i.name for i in dataPath.glob('Mayo_*/')]
 
-gammaRange = [70,170]
+GAMMA_RANGE = [70,170]
 brainType = "patient_brain"
 laplacian = False
 bipolar = True
@@ -40,11 +40,11 @@ else:
 error_log = {}
 
 success_log = defaultdict(list)
-for subject in sorted(subjects):
-    sessions = [i.name for i in Path(dataPath/subject).glob(f'{subject}*/')]
-    for session in sessions:
-        aggpath = dataPath / 'Aggregate' / f'{subject}_{session}'
-        bp = dataPath/subject/'brain'/f'{brainType}.mat'
+for SUBJECT in sorted(subjects):
+    sessions = [i.name for i in Path(dataPath/SUBJECT).glob(f'{SUBJECT}*/')]
+    for SESSION in sessions:
+        aggpath = dataPath / 'Aggregate' / f'{SUBJECT}_{SESSION}'
+        bp = dataPath/SUBJECT/'brain'/f'{brainType}.mat'
         # brain = PyBrain(bp,subject=subject,brainName=brainType)
         # brain._makeBipolarElectrodes()
         # brain = PyBrain(bp,subject=subject,brainName=brainType,bipolar=bipolar,laplacian=laplacian)
@@ -80,13 +80,13 @@ for subject in sorted(subjects):
         brainFlag = False
         brain = None
         if not os.path.exists(aggpath/'channel_classifications.csv') or overwrite_flag:
-            print(f'Running Analysis on Patient: {subject}\nsession: {session}')
+            print(f'Running Analysis on Patient: {SUBJECT}\nsession: {SESSION}')
             try:
-                if subject == 'BJH041':
+                if SUBJECT == 'BJH041':
                     remove = ['OR']
                 else: remove=[]
-                a = SCAN_SingleSessionAnalysis(dataPath,subject,session,remove_trajectories=remove,
-                    load=loadData,plot_stimuli=False,gammaRange=gammaRange,refType=reref)
+                a = SCAN_SingleSessionAnalysis(dataPath,SUBJECT,SESSION,remove_trajectories=remove,
+                    load=loadData,plot_stimuli=False,gammaRange=GAMMA_RANGE,refType=reref)
 
                 a.plot_session_EMG_motor_onsets(save=True)
                 if 1:
@@ -140,11 +140,11 @@ for subject in sorted(subjects):
                     for i in (multiMotor):
                         print(i[0],': ',i[1])
                         targets.append(i[0])
-                    success_log.update({subject:[session]})
+                    success_log.update({SUBJECT:[SESSION]})
             except Exception as err:
                 print(err.with_traceback())
-                print(f'aborting {session}')
-                error_log[session] = str(err.with_traceback())
+                print(f'aborting {SESSION}')
+                error_log[SESSION] = str(err.with_traceback())
             plt.close('all')
                 
 import json

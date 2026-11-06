@@ -482,7 +482,7 @@ class SCAN_SingleSessionAnalysis(format_Stimulus_Presentation_Session):
                     # e1int = int(re.findall(r"\d+",e1)[0])
                     e1int = int(e1)
                     if e1int + 1 == e2Int:
-                        label = f'{e1}-b-{e2[0]}'
+                        label = f'{traj}{e1int}-b-{e2Int}'
                         temp = self._bipolarReference(data[idx+1],vals)
                         # temp = notch(temp,self.fs,60,30,1)
                         traj_data[label] = temp
@@ -1845,16 +1845,16 @@ if __name__ == '__main__':
         dataPath = userPath / r"Box\Brunner Lab\DATA\SCAN_Mayo"
     else:
         dataPath = userPath/"Library/CloudStorage/Box-Box/Brunner Lab/DATA/SCAN_Mayo"
-    subject = 'SLCH020'
+    SUBJECT = 'SLCH020'
     # sessions = ['pre_ablation']
     # sessions = ['post_ablation']
     # sessions = ['pre_ablation','post_ablation']
-    gammaRange = [70,170]
+    GAMMA_RANGE = [70,170]
     # for session in sessions:
-    session = 'aggregate'
+    SESSION = 'aggregate'
     if True:
-        a = SCAN_SingleSessionAnalysis(dataPath,subject,session,remove_trajectories=[],
-                load=True,plot_stimuli=False,gammaRange=gammaRange,refType='common')
+        a = SCAN_SingleSessionAnalysis(dataPath,SUBJECT,SESSION,remove_trajectories=[],
+                load=True,plot_stimuli=False,gammaRange=GAMMA_RANGE,refType='common')
         fig = plt.figure(figsize=(20,8))
         row = 1; col =1
         r_sq, p_vals, U_res, d_res,roc_res = a.task_power_analysis(save=True)
