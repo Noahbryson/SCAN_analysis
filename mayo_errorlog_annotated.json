@@ -1,22 +1,29 @@
 {
-      "Mayo_CRS": "excluded",
-      "Mayo_DKS": "fucked up muscle mapping export,is fixed for DKS-R, but DKS-L broken",
-      "Mayo_EOW": "no sEEG in datastruct...",
-      "Mayo_FOD": "fucked up muscle mapping export, is fixed",
-      "Mayo_IKR": "'NoneType' object is not subscriptable",
-      "Mayo_JBG": "fixed, poor EMG",
-      "Mayo_MOM": "list index out of range",
-      "Mayo_MXB": "window is longer than input signal",
-      "Mayo_NFA": "window is longer than input signal",
-      "Mayo_NMB": "fixed, poor tongue EMG'",
-      "Mayo_RSM": "All arrays must be of the same length",
-      "Mayo_SPK": "index 0 is out of bounds for axis 0 with size 0",
-      "Mayo_TEL": "'forearm'",
-      "Mayo_TOS": "list index out of range",
-      "Mayo_TPS": "'forearm'",
-      "Mayo_TYH": "'forearm'",
-      "Mayo_TYL": "'forearm'",
-      "Mayo_USB": "'forearm'",
-      "Mayo_VLB": "'forearm'",
-      "Mayo_WRS": "index 0 is out of bounds for axis 0 with size 0"
+      "excluded": {
+            "Mayo_CRS": "excluded",
+            "Mayo_IKR": "atypical muscle mapping, intermingled hand-face channel",
+            "Mayo_EOW": "no sEEG in datastruct..., excluded",
+            "Mayo_WRS": "index 0 is out of bounds for axis 0 with size 0 ; WRS-R does not have tongue trials; only hand and foot, despite having valid tongue EMG. weird. will exclude R and keep L.",
+            "Mayo_MOM": "'2_Tongue' ; No tongue data, excluded", 
+            "Mayo_USB-R": "index 0 is out of bounds for axis 0 with size 0 ; no tongue stimulus code, excluded"
+      },
+      "fixed": {
+            "Mayo_DKS": "fucked up muscle mapping export,is fixed for DKS-R, but DKS-L broken",
+            "Mayo_FOD": "fucked up muscle mapping export, is fixed",
+            "Mayo_JBG": "fixed, poor EMG",
+            "Mayo_MXB": "window is longer than input signal ; fixed with spectral window downsampling for FFT when necessary. window downsampling occurs by factors of 2 until the window is < 1/2 len(data). Default window is 1s",
+            "Mayo_NFA": "window is longer than input signal ; fixed with spectral window downsampling for FFT when necessary. window downsampling occurs by factors of 2 until the window is < 1/2 len(data)",
+            "Mayo_NMB": "fixed, poor tongue EMG'",
+            "Mayo_RSM": "All arrays must be of the same length, TODO: manually truncate the first 5-10 seconds from signals and states to fix this one. update 12/4, truncated first 15400 samples",
+            "Mayo_TEL": "'forearm'",
+            "Mayo_TPS": "'forearm'",
+            "Mayo_TYH": "'forearm'",
+            "Mayo_TYL": "'forearm'",
+            "Mayo_SPK": "index 0 is out of bounds for axis 0 with size 0 ; working on L, not working on R. No tongue on R, will exclude.",
+            "Mayo_TOS": "list index out of range ; TODO: ignore forearm flexor data, is nan.",
+            "Mayo_USB": "'forearm'",
+            "Mayo_VLB": "'forearm'"
+      },
+      "TODO": {
+      }
 }

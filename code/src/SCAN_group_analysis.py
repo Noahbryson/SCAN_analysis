@@ -63,6 +63,12 @@ class SCAN_group_analysis():
                   except FileNotFoundError:
                         print(f'{sub}: {sesh} not processed, skipping')
             return df
+      def create_localized_task_power(self,metric_name,electrode_library):
+            power = self.load_task_power(metric_name)
+            self.task_power_data = power.join(electrode_library)
+            return self.task_power_data
+      
+      
       
 
       def Load_all_ERPs(self,ERP_type:str='gamma')->None:

@@ -10,8 +10,8 @@ from pathlib import Path
 from platform import system
 import distinctipy as dp
 from src.functions.graphics import default_gradient
-from PyBrain.modules.spin_nulls import SpinNullModel
-from PyBrain.modules.statistics import NMI,dice_coefficient,multi_class_dice
+from electrosurf.spin_nulls import SpinNullModel
+from electrosurf.statistics_and_math import NMI,dice_coefficient,multi_class_dice
 
 
 def CLI_args() -> argparse.Namespace:
@@ -87,7 +87,7 @@ else:
 """User Arguments"""
 
 dataroot = boxpath/ 'Brunner Lab'/'DATA'/'SCAN_Mayo'
-subjects_file = dataroot/'subjects.json'
+subjects_file = dataroot/'subjects_runable.json'
 atlas_res = '32k'
 atlas: Atlas = Atlas.fs_LR_from_fsav(atlas_res)
 atlas.pt_sphere_name = 'sphere.reg.surf.gii' 
@@ -172,7 +172,9 @@ if args.run_gui:
       flatbrain.launch_roi_multiview_gui(ephys_map,block=True)
 
 """Arguments for spintest"""
-fp = boxpath / 'Brunner Lab/DATA/SCAN_Mayo/Aggregate/GroupMaps'
+# fp = boxpath / 'Brunner Lab/DATA/SCAN_Mayo/Aggregate/GroupMaps'
+fp = boxpath / 'Brunner Lab/DATA/SCAN_Mayo/GroupAnalysis/GroupMaps'
+os.makedirs(fp,exist_ok=True)
 
 key_subset = list(SCAN_CMAP.keys())
 key_subset.pop(key_subset.index('na'))

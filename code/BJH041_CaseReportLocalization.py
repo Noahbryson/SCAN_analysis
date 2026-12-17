@@ -64,13 +64,13 @@ t_ = [[i,j['color']] for i,j in angle_key.items()]
 t_names = [i[0] for i in t_]
 t_colors = [i[1] for i in t_]
 
-effect_of_interest = r_sq
-effect_name = 'r_sq'
+metric = r_sq
+EFFECT_LABEL = 'r_sq'
 datasubset = sig_chans
 allChans = tuning['channel'].to_list()
 allChans_idx = brain._getElectrodeIndexFromLabels(labels=allChans)
-shared_rep = a.shared_representation(effect_of_interest,sig_chans)
-intereffectors, channel_classifcation, nonspecifics = a.parse_results_for_triple_responders(effect_of_interest,datasubset,save=save,label='significant',thresh=.1,comparison='')
+shared_rep = a.shared_representation(metric,sig_chans)
+intereffectors, channel_classifcation, nonspecifics = a.parse_results_for_triple_responders(metric,datasubset,save=save,label='significant',thresh=.1,comparison='')
 intereffectors = [i.replace('_','') for i in intereffectors]
 nonspecifics = [i.replace('_','') for i in nonspecifics]
 nonspecifics_locs = [electrodemap[i] for i in nonspecifics]

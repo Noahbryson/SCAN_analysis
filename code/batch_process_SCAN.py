@@ -31,11 +31,11 @@ for subject,session in zip(subjects_info['subjects'],subjects_info['sessions']):
             os.makedirs(data_out,exist_ok=True)
             try:
                   a = SCAN_SingleSessionAnalysis(path=dataroot,subject=subject,sessionID=session,load=True,plot_stimuli=False,gammaRange=[70,170],refType='bipolar')
-                  # r_sq, p_vals, U_res, d_res,roc_res = a.task_power_analysis(save=True,makePlots=False)
-                  # if effect_label == 'r-sq': metric = r_sq
-                  # if effect_label == 'd': metric = d_res
-                  # if effect_label == 'roc': metric = roc_res
-                  # a.export_task_power(effect_label,metric,p_vals,data_out)
+                  r_sq, p_vals, U_res, d_res,roc_res = a.task_power_analysis(save=True,makePlots=False)
+                  if effect_label == 'r-sq': metric = r_sq
+                  if effect_label == 'd': metric = d_res
+                  if effect_label == 'roc': metric = roc_res
+                  a.export_task_power(effect_label,metric,p_vals,data_out)
                   a.save_movement_latencies(savepath=latency_save_root)
             except KeyError as e:
                   print(e)

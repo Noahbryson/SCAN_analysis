@@ -74,10 +74,10 @@ for SUBJECT in sorted(subjects):
                         a.run_ERP_processing(plot=True,save=True,show=False)
                     r_sq, p_vals, U_res, d_res,roc_res = a.task_power_analysis(save=save,makePlots=save)
                     sig_chans, nonsig_chans, channel_descriptions = a.returnSignificantLocations(p_vals,alpha=0.05)
-                    effect_of_interest =r_sq
-                    effect_name = 'r_sq'
+                    metric =r_sq
+                    EFFECT_LABEL = 'r_sq'
                     datasubset = sig_chans
-                    intereffectors, channel_classifcation, nonspecifics = a.parse_results_for_triple_responders(effect_of_interest,[],
+                    intereffectors, channel_classifcation, nonspecifics = a.parse_results_for_triple_responders(metric,[],
                                             save=save,label='significant',thresh=.1,comparison='')
                     channel_classifcation_out = []
                     if brainFlag:
@@ -103,7 +103,7 @@ for SUBJECT in sorted(subjects):
                     t_names = [i[0] for i in t_]
                     t_colors = [i[1] for i in t_]
                     allChans = tuning['channel'].to_list()
-                    shared_rep = a.shared_representation(effect_of_interest,sig_chans)
+                    shared_rep = a.shared_representation(metric,sig_chans)
 
 
                     print('intereffectors')

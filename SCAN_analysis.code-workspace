@@ -11,6 +11,7 @@
 		"docwriter.style": "Auto-detect",
 		"docwriter.progress.trackFunctions": false,
 		"python-envs.defaultEnvManager": "ms-python.python:conda",
-		"python-envs.defaultPackageManager": "ms-python.python:conda"
+		"python-envs.defaultPackageManager": "ms-python.python:conda",
+		"chatgpt.runCodexInWindowsSubsystemForLinux": true
 	}
 }

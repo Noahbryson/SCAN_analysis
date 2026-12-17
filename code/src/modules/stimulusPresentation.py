@@ -152,6 +152,17 @@ class format_Stimulus_Presentation_Session():
             for i in int_set:
                 onset = i[1]+1
                 temp.append(extractInterval(intervals,onset))
+            
+            truth_mask = [i for i, value in enumerate(temp) if value is not None]
+            if len(truth_mask) < len(temp): # pruning trials without a subsequent baseline period.
+                print(f'unmatched move trials in {k}, removing {len(temp) - len((truth_mask))} trials')
+                move_reset, rest_reset = truth_mask,truth_mask
+                for i in truth_mask: 
+                    move_reset[i] = moveEpochs[k][i]
+                    rest_reset[i] = temp[i]
+                moveEpochs[k] = move_reset
+                temp = rest_reset
+                
             mode_int = stats.mode([i[1]-i[0] for i in temp]).mode
             for i in temp:
                 if (i[1]-i[0]) != mode_int:
@@ -316,8 +327,10 @@ class screening_session(object):
         
 def extractInterval(intervals,b):
     for i in intervals:
-        if i[0] ==b: 
+        if i[0]==b: 
             return i
+        if np.abs(i[0]-b)<300: 
+            return [b,i[1]]
     return None
 
 def sliceArray(array, interval):

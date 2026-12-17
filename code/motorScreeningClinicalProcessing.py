@@ -40,9 +40,12 @@ BIPOLAR = True
 LOAD_DATA= True
 SAVE_OUTPUTS = True
 ERP_FLAG = True
+EXPORT_ERP_STRUCT=False
 SIDE = 'both'
+EFFECT_LABEL = 'r-sq'
 
 aggpath = dataPath / 'Aggregate' / f'{SUBJECT}_{SESSION}'
+motor_export_path = dataPath / 'Aggregate' / 'task_power' /f'{SUBJECT}_{SESSION}'
 if BIPOLAR:
     reref = 'bipolar'
 elif LAPLACIAN:
@@ -102,15 +105,26 @@ a.save_movement_latencies()
 a.plot_movement_latencies()
 plt.show(block=False)
 
+
+if ERP_FLAG: a.run_ERP_processing(show=False,save=True,beta=True,export=EXPORT_ERP_STRUCT)
+
 r_sq, p_vals, U_res, d_res,roc_res = a.task_power_analysis(save=SAVE_OUTPUTS,makePlots=SAVE_OUTPUTS)
+
+
+if EFFECT_LABEL == 'r-sq': metric = r_sq
+if EFFECT_LABEL == 'd': metric = d_res
+if EFFECT_LABEL == 'roc': metric = roc_res
+a.export_task_power(EFFECT_LABEL,metric,p_vals,motor_export_path)
+
+
 sig_chans, nonsig_chans, channel_descriptions = a.returnSignificantLocations(p_vals,alpha=0.05)
-effect_of_interest =r_sq
-effect_name = 'r_sq'
+metric =r_sq
+EFFECT_LABEL = 'r_sq'
 datasubset = sig_chans
 
-shared_rep = a.shared_representation(effect_of_interest,sig_chans)
+shared_rep = a.shared_representation(metric,sig_chans)
 
-intereffectors, channel_classifcation, nonspecifics = a.parse_results_for_triple_responders(effect_of_interest,[],
+intereffectors, channel_classifcation, nonspecifics = a.parse_results_for_triple_responders(metric,[],
                         save=SAVE_OUTPUTS,label='significant',thresh=.1,comparison='')
 channel_classifcation_out = []
 if brainFlag:
@@ -142,6 +156,8 @@ t_ = [[i,j['color']] for i,j in angle_key.items()]
 t_names = [i[0] for i in t_]
 t_colors = [i[1] for i in t_]
 allChans = tuning['channel'].to_list()
+
+
 
 
 showFlag = True
@@ -210,5 +226,4 @@ else:
         print(i[0],': ',i[1])
         targets.append(i[0])
     
-if ERP_FLAG: a.run_ERP_processing(show=False,save=True,beta=True)
 plt.show()

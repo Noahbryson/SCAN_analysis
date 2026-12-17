@@ -10,9 +10,11 @@ import math
 import distinctipy
 import random
 from typing import List
+from collections import defaultdict
 import pickle
 from pathlib import Path
 import os
+import re
 
 
 class ERP_struct():
@@ -35,16 +37,76 @@ class ERP_struct():
                   self.unit = 'uV'
             datK = list(data.keys()) # get keys for dynamic grabbing of task names.
             self.cs = distinctipy.get_colors(len(datK),pastel_factor=0.5,rng=random.seed(35)) #generate random colors with same seed.
-            self.trajectories = set([i[0:2] for i in data[datK[0]][0].keys()])
             channels = [i for i in data[datK[0]][0].keys()]
+            sEEG_channels = [channel for channel in channels if not channel.startswith('EMG_')]
+            self.trajectories = self._extract_sEEG_trajectories(sEEG_channels)
+            if len(sEEG_channels) < len(channels):
+                  self.trajectories.add('EM')
             self.mapping = {}
-            for i in self.trajectories:
-                  temp = [j for j in channels if j.find(i)>=0]
-                  if i == 'EM':
-                        temp.sort()
-                  self.mapping[i] = temp
+            for trajectory in self.trajectories:
+                  if trajectory == 'EM':
+                        trajectory_channels = sorted(
+                              channel for channel in channels if channel.startswith('EMG_')
+                        )
+                  else:
+                        trajectory_channels = [
+                              channel for channel in sEEG_channels
+                              if self._get_trajectory(channel, self.trajectories) == trajectory
+                        ]
+                  self.mapping[trajectory] = trajectory_channels
             self.num_traj = len(self.trajectories)
             self.data, self.ERP_ANOVA, self.datalabels= self._reshape_data(data,channels)            
+
+      @staticmethod
+      def _channel_contact_base(channel_name: str) -> str:
+            base = channel_name.rsplit('_', 1)[0]
+            return base.split('-b-', 1)[0].split('-laplace', 1)[0]
+
+      @classmethod
+      def _extract_sEEG_trajectories(cls, channel_names: list[str]) -> set[str]:
+            trajectories = set()
+            channel_bases = [cls._channel_contact_base(channel) for channel in channel_names]
+            stem_channel_numbers = defaultdict(list)
+            numeric_trajectory_candidates = defaultdict(list)
+
+            for base in channel_bases:
+                  match = re.match(r'^(.+?)(\d+)$', base)
+                  if match is None:
+                        trajectories.add(base)
+                        continue
+
+                  stem, channel_digits = match.groups()
+                  trajectories.add(stem)
+                  stem_channel_numbers[stem].append(int(channel_digits))
+
+                  if len(channel_digits) > 1:
+                        numeric_trajectory_candidates[f'{stem}{channel_digits[0]}'].append(
+                              channel_digits[1:]
+                        )
+
+            for candidate, channel_numbers in numeric_trajectory_candidates.items():
+                  candidate_stem = re.sub(r'\d+$', '', candidate)
+                  stem_numbers = stem_channel_numbers[candidate_stem]
+                  min_channel_number = min(stem_numbers)
+
+                  if min_channel_number > 10 and len(channel_numbers) > 1:
+                        trajectories.add(candidate)
+                        trajectories.discard(candidate_stem)
+
+            return trajectories
+
+      @classmethod
+      def _get_trajectory(cls, channel_name: str, trajectories: set[str]) -> str | None:
+            base = cls._channel_contact_base(channel_name)
+            matches = [
+                  trajectory for trajectory in trajectories
+                  if base.startswith(trajectory) and base[len(trajectory):].isdigit()
+            ]
+
+            if not matches:
+                  return None
+
+            return max(matches, key=len)
       
       def _reshape_data(self,data: dict,channels):
             output = {}

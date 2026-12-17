@@ -98,7 +98,9 @@ class SCAN_SingleSessionAnalysis(format_Stimulus_Presentation_Session):
         self.colorPalletBest = [(62/255,108/255,179/255), (27/255,196/255,225/255), (129/255,199/255,238/255),(44/255,184/255,149/255),(0,129/255,145/255), (193/255,189/255,47/255),(200/255,200/255,200/255)]
         self.data = self._processSignals(load,refType)
         
-        self._audit_muscle_mapping()
+        self.replace_temp_ch_strings()
+        if self.subject.find('Mayo')>=0:
+            self._audit_muscle_mapping()
         
         self.remove_trajectory(remove_trajectories)
         # self.session_info.data = self.getBroadBandGamma(gammaType='wide')
@@ -115,6 +117,16 @@ class SCAN_SingleSessionAnalysis(format_Stimulus_Presentation_Session):
         self.rereferenceType = refType
         print('end init')
 
+    
+    def replace_temp_ch_strings(self):
+        """in mayo clinic data, had to replace some underscores with 'xxx' in MATLAB, so just fixing channel naming schema here."""
+        for sigtype,sigs in self.data.items():
+            for traj,channels in sigs.items():
+                channels = {i.replace('xxx','_'):j for i,j in channels.items()}
+                self.data[sigtype][traj] = channels
+                
+                
+    
     def _audit_muscle_mapping(self) -> None:
         emg_channels = list(self.data['EMG']['EMG'].keys())
         audited_mapping = {}
@@ -556,7 +568,8 @@ class SCAN_SingleSessionAnalysis(format_Stimulus_Presentation_Session):
         epochs['info'] = ['motor onset', 'motor offset', 'rest offset']
         return epochs
     
-    def run_ERP_processing(self,show=True,close=False,save=True,gamma=True,mu=False,beta=False,plot=True)->None:
+    def run_ERP_processing(self,show=True,close=False,save=True,
+                        gamma=True,mu=False,beta=False,plot=True, export=True)->None:
         if not plot:
             save = False
             show = False
@@ -595,8 +608,9 @@ class SCAN_SingleSessionAnalysis(format_Stimulus_Presentation_Session):
             outDir = self._validateDir(mainDir=self.aggregate_results_dir,subDir=f'{self.subject}_{self.sessionID}')
             outDir = self._validateDir(mainDir=outDir,subDir='ERPs')
 
-            for i,j in self.ERPS.items():
-                export_ERP_Obj(j,self.subject,outDir,method = f'{i}_ERP')
+            if export:
+                for i,j in self.ERPS.items():
+                    export_ERP_Obj(j,self.subject,outDir,method = f'{i}_ERP')
             outDir = self._validateDir(subDir='figures')
             outDir = self._validateDir(subDir='figures/ERP')
             for i in plt.get_figlabels():
@@ -1043,7 +1057,7 @@ class SCAN_SingleSessionAnalysis(format_Stimulus_Presentation_Session):
         return df
     
     def somatotopic_tuning(self,result: dict,tuning_colors:np.ndarray,plotCMAP=False)-> dict:
-        from src.functions.graphics import circle_gradient_key
+        from src.functions.graphics import circle_gradient_key, somatotopic_resultant
         cmapResolution = len(tuning_colors)/360
         result = self.reshapeEffect(result)
         output = {}
@@ -1058,10 +1072,7 @@ class SCAN_SingleSessionAnalysis(format_Stimulus_Presentation_Session):
             plt.show(block=False)
         for key,data in result.items():
             temp = {}
-            hand =  np.exp(1j*np.pi/6)   * data['Hand']
-            foot =  np.exp(1j*np.pi*3/2) * data['Foot']
-            tongue =np.exp(1j*np.pi*5/6) * data['Tongue']
-            res = hand+foot+tongue
+            res = somatotopic_resultant(data['Hand'], data['Foot'], data['Tongue'])
             mag = abs(res)
             theta = complex_angle(res)
             temp['mag'] = mag
@@ -1115,33 +1126,34 @@ class SCAN_SingleSessionAnalysis(format_Stimulus_Presentation_Session):
             for movement in set(motor_gamma['movement']):
                 for traj,chans in self.data['sEEG'].items():
                     num_chan = len(chans)
-                    num_sqr =int(np.ceil(np.sqrt(num_chan)))
-                    fig, axs = plt.subplots(num_sqr,num_sqr,sharex=True,sharey=True,figsize=(20,15),squeeze=False)
-                    ax_counter = axs.ravel()
-                    for idx,i in enumerate(chans):
-                        ax1 = ax_counter[idx]
-                        ax1.set_xlabel('frequency (Hz)')
-                        ax2=ax1.twinx()
-                        m_row = motor_gamma.loc[motor_gamma['movement'] == movement].loc[i]
-                        r_row = rest_gamma.loc[rest_gamma['movement'] == movement].loc[i]
-                        ax1.plot(f,10*np.log(m_row['avg']),label="move",c=(.8,0,.5))
-                        ax1.plot(f,10*np.log(r_row['avg']) ,label="rest",c=(0.6,0.6,0.6))
-                        ax1.set_ylabel('Power Spectrum Density (uV**2/Hz)')
-                        ax2.plot(gamma_f,m_row['normalized'],label="_",c=(.8,0,.5))
-                        ax2.plot(gamma_f,r_row['normalized'],label="_",c=(0.6,0.6,0.6))
-                        ax2.set_ylim([-1,10])
-                        ax2.set_ylabel('normalized power (a.u.)')
-                        ax1.legend()
-                        ax1.set_title(i)
-                    fig.suptitle(f'{traj}, {movement} power spectra')
-                    for a in axs.flat:
-                        a.label_outer()
-                    dirOut = self.saveRoot/'figures'/'power'
-                    os.makedirs(dirOut,exist_ok=True)
-                    fname = f'{traj}_{movement}_power_spectrum.png'
-                    if save:
-                        fig.savefig(dirOut/fname,transparent=True,)
-                        plt.close() 
+                    if num_chan > 0:
+                        num_sqr =int(np.ceil(np.sqrt(num_chan)))
+                        fig, axs = plt.subplots(num_sqr,num_sqr,sharex=True,sharey=True,figsize=(20,15),squeeze=False)
+                        ax_counter = axs.ravel()
+                        for idx,i in enumerate(chans):
+                            ax1 = ax_counter[idx]
+                            ax1.set_xlabel('frequency (Hz)')
+                            ax2=ax1.twinx()
+                            m_row = motor_gamma.loc[motor_gamma['movement'] == movement].loc[i]
+                            r_row = rest_gamma.loc[rest_gamma['movement'] == movement].loc[i]
+                            ax1.plot(f,10*np.log(m_row['avg']),label="move",c=(.8,0,.5))
+                            ax1.plot(f,10*np.log(r_row['avg']) ,label="rest",c=(0.6,0.6,0.6))
+                            ax1.set_ylabel('Power Spectrum Density (uV**2/Hz)')
+                            ax2.plot(gamma_f,m_row['normalized'],label="_",c=(.8,0,.5))
+                            ax2.plot(gamma_f,r_row['normalized'],label="_",c=(0.6,0.6,0.6))
+                            ax2.set_ylim([-1,10])
+                            ax2.set_ylabel('normalized power (a.u.)')
+                            ax1.legend()
+                            ax1.set_title(i)
+                        fig.suptitle(f'{traj}, {movement} power spectra')
+                        for a in axs.flat:
+                            a.label_outer()
+                        dirOut = self.saveRoot/'figures'/'power'
+                        os.makedirs(dirOut,exist_ok=True)
+                        fname = f'{traj}_{movement}_power_spectrum.png'
+                        if save:
+                            fig.savefig(dirOut/fname,transparent=True,)
+                            plt.close() 
         motor_gamma = motor_gamma.reset_index()
         rest_gamma = rest_gamma.reset_index()
         r_sq = self.compute_cross_correlations(motor_gamma,rest_gamma,stdev_gamma)
@@ -1159,6 +1171,8 @@ class SCAN_SingleSessionAnalysis(format_Stimulus_Presentation_Session):
         return r_sq, p, U_res, d_res,roc_res
     
     def export_task_power(self,label:str,metric: dict,p: dict,savepath:Path,thresh=0.1)->None:
+        """Exports Json file of task effect measure and significance value (ranksum) to an aggregate data dir passed to this function"""
+        os.makedirs(savepath,exist_ok=True)
         _, response_class, _ = self.parse_results_for_triple_responders(metric,thresh=thresh)
         label = label.replace('_','-')
         df = pd.DataFrame.from_dict(metric)
@@ -1726,15 +1740,32 @@ def parseDictViaKeys(data,keys):
     res = {k:data[k] for k in keys}
     return res
 
-def single_channel_pwelch(array:np.ndarray,fs:int,window:np.ndarray,overlap=0.5,test=False,f_bound:list = [1,301]):
+def single_channel_pwelch(array:np.ndarray,fs:int,window:np.ndarray,overlap=0.5,test=False,f_bound:list = [1,301]) -> np.ndarray:
     """
     function to pass to a dataframe as a lambda function to perform columnwise PSDs on epoched data 
     """
+    Nx_orig = len(window)
+    Nx = len(window)
+    resample_fs_flag = False
+    while len(window) > len(array):
+        resample_fs_flag = True
+        window = sig.get_window('hann',Nx=int(len(window)/2))
+        Nx = len(window)
+        print(f'reduced window to {Nx} samples')
+
+
     f,pxx = sig.welch(x=array,fs=fs,window=window,noverlap=int(len(window)*overlap),scaling='density')
     if test:
         fig,ax = method_plot(pxx,f,logy=True)
         ax.axvline(f[301])
         plt.show()
+    if resample_fs_flag:
+        resamp_ratio = Nx_orig / Nx
+        resampled_length = int((len(f) - 1) * resamp_ratio) + 1
+        resampled_f = np.arange(resampled_length, dtype=float)
+        pxx = np.interp(resampled_f, f, pxx)
+        f = resampled_f
+
     on = np.where(f==f_bound[0])[0][0]
     off = np.where(f==f_bound[-1])[0][0]
     f,pxx = f[on:off],pxx[on:off]
@@ -1860,14 +1891,14 @@ if __name__ == '__main__':
         r_sq, p_vals, U_res, d_res,roc_res = a.task_power_analysis(save=True)
         sig_chans, nonsig_chans, channel_descriptions = a.returnSignificantLocations(p_vals,alpha=0.05)
         # x = a.cluster_optimization(r_sq,'r_sq',dataSubset=[],close=False,save=True)
-        effect_of_interest = r_sq
-        effect_name = 'r_sq'
+        metric = r_sq
+        EFFECT_LABEL = 'r_sq'
         datasubset = sig_chans
         datasubset = []
         ax2 = fig.add_subplot(row, col, 1, projection='3d')
         ax2.view_init(elev=30, azim=105, roll=0)
         a.runEffectClusters(r_sq,
-            channel_description=channel_descriptions,title=effect_name,
+            channel_description=channel_descriptions,title=EFFECT_LABEL,
             dataSubset=datasubset, num_clusters=5,ax=ax2,for_subplot=True,
             effectLabel='(r^2)',save=False)
         # a.extractAllERPs(plot=True,show=False,save=True,close=True,gamma=True,beta=False,mu=False)
@@ -1884,8 +1915,8 @@ if __name__ == '__main__':
         if fig2_brains:
             
             # a.parse_results_for_triple_responders(effect_of_interest,precentral_locations,save=True,label='precentral')
-            a.parse_results_for_triple_responders(effect_of_interest,sig_chans,save=True,label='significant',thresh=0.1)
-            a.parse_results_for_triple_responders(effect_of_interest,save=True,label='all',thresh=0.1)
+            a.parse_results_for_triple_responders(metric,sig_chans,save=True,label='significant',thresh=0.1)
+            a.parse_results_for_triple_responders(metric,save=True,label='all',thresh=0.1)
             
             # cluster_res = a.cluster_optimization(effect_of_interest,effect_name,dataSubset=datasubset,close=False,save=True)
             # a.cluster_permutation(effect_of_interest,effect_name,dataSubset=datasubset, single_scores=cluster_res,save=True)

@@ -3,6 +3,13 @@ import matplotlib.pyplot as plt
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 import cmcrameri.cm as cmc
+from electrosurf.somatotopic import (
+      TUNING_ANGLES as TUNING_ANGLES,
+      TUNING_DIRECTIONS as TUNING_DIRECTIONS,
+      circular_gradient3 as circular_gradient3,
+      colorwheel as colorwheel,
+      somatotopic_resultant as somatotopic_resultant,
+)
 
 def three_color_gradient(color1:tuple[float],color2:tuple[float],color3:tuple[float],steps:int=100):
       half_steps = steps // 2
@@ -37,32 +44,6 @@ def circular_gradientN(color1:tuple[float],color2:tuple[float],color3:tuple[floa
       colors = np.roll(colors,shift)
       return colors
 
-def circular_gradient3(color1:tuple[float],color2:tuple[float],color3:tuple[float],resolution:float=1,shift=30):
-      """
-      circular_gradient generates a circular color gradient from three colors. more colors options coming in the future
-
-      Args:
-            color1 (tuple[float]): rgb color 1
-            color2 (tuple[float]): rgb color 2
-            color3 (tuple[float]): rgb color 3
-            resolution (float, optional): How many degrees per color step to make. Defaults to 1.
-            shift (int, optional): degrees from zero to shift the color wheel. Defaults to 30.
-
-      Returns:
-            np.ndarray: 360/resolution x 2 numpy array of the color map. 
-      """
-      N = int(360 * resolution)
-      steps = N // 3
-      gradient12 = np.linspace(color1, color2, steps, endpoint=False)
-      gradient23 = np.linspace(color2, color3, steps, endpoint=False)
-      gradient31 = np.linspace(color3, color1, steps, endpoint=False)
-      colors = np.vstack([gradient12,gradient23,gradient31])
-      shift = int(shift*resolution)
-      # shift = int(180/resolution)
-      color = np.roll(colors,shift,axis=0)
-      return color
-
-
 import numpy as np
 from collections import defaultdict
 
@@ -91,16 +72,6 @@ def colorwheel_standalone(rgb_array)->None:
       for p in patches:
             p.set_edgecolor(p.get_facecolor())
       # ax2.spines['polar'].set_visible(False)
-
-def colorwheel(rgb_array,ax: Axes):
-      patches,texts = ax.pie(np.ones(len(rgb_array)),colors=rgb_array,wedgeprops = {'linewidth': 0})
-      for p in patches:
-            p.set_edgecolor(p.get_facecolor())
-      ax.set_xticks([])
-      ax.set_yticks([])
-      return ax
-
-
 
 def hex2RGB(ip: str):
       ip = ip.replace('#','')
